@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Калькулятор расходов на автомобиль</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .container {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            padding: 40px;
+            max-width: 500px;
+            width: 100%;
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            color: #333;
+            font-size: 28px;
+            margin-bottom: 10px;
+            font-weight: 700;
+        }
+
+        .header p {
+            color: #666;
+            font-size: 16px;
+        }
+
+        .car-info {
+            background: linear-gradient(45deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        .car-info h2 {
+            font-size: 20px;
+            margin-bottom: 5px;
+        }
+
+        .car-info p {
+            opacity: 0.9;
+            font-size: 14px;
+        }
+
+        .input-group {
+            margin-bottom: 25px;
+        }
+
+        .input-group label {
+            display: block;
+            color: #333;
+            font-weight: 600;
+            margin-bottom: 8px;
+            font-size: 16px;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #e1e5e9;
+            border-radius: 12px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+            background: rgba(255,255,255,0.9);
+        }
+
+        .input-group input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+            background: white;
+        }
+
+        .calculate-btn {
+            width: 100%;
+            background: linear-gradient(45deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 18px;
+            border-radius: 12px;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-bottom: 30px;
+        }
+
+        .calculate-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.3);
+        }
+
+        .calculate-btn:active {
+            transform: translateY(0);
+        }
+
+        .results {
+            background: linear-gradient(45deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+            padding: 25px;
+            border-radius: 15px;
+            display: none;
+        }
+
+        .results.show {
+            display: block;
+            animation: slideUp 0.5s ease;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .results h3 {
+            font-size: 22px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .expense-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 0;
+            border-bottom: 1px solid rgba(255,255,255,0.2);
+        }
+
+        .expense-item:last-child {
+            border-bottom: none;
+            font-weight: bold;
+            font-size: 18px;
+            margin-top: 10px;
+            padding-top: 20px;
+            border-top: 2px solid rgba(255,255,255,0.3);
+        }
+
+        .expense-label {
+            font-size: 16px;
+        }
+
+        .expense-value {
+            font-size: 16px;
+            font-weight: 600;
+        }
+
+        .total .expense-value {
+            font-size: 20px;
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                padding: 25px;
+                margin: 10px;
+            }
+            
+            .header h1 {
+                font-size: 24px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🚗 Калькулятор расходов</h1>
+            <p>Узнайте свои ежедневные затраты на авто</p>
+        </div>
+
+        <div class="car-info">
+            <h2>Lexus RX 330 4WD</h2>
+            <p>Объем 3.3L • ГБО + Бензин</p>
+        </div>
+
+        <div class="input-group">
+            <label for="miles">Пробег за день (мили)</label>
+            <input type="number" id="miles" placeholder="Введите количество миль" min="0" step="0.1">
+        </div>
+
+        <button class="calculate-btn" onclick="calculateExpenses()">
+            Рассчитать расходы
+        </button>
+
+        <div class="results" id="results">
+            <h3>📊 Расходы за день</h3>
+            
+            <div class="expense-item">
+                <span class="expense-label">🛢️ Масло</span>
+                <span class="expense-value" id="oilCost">0 ₸</span>
+            </div>
+            
+            <div class="expense-item">
+                <span class="expense-label">⛽ ГБО</span>
+                <span class="expense-value" id="gasCost">0 ₸</span>
+            </div>
+            
+            <div class="expense-item">
+                <span class="expense-label">🚗 Бензин</span>
+                <span class="expense-value" id="petrolCost">0 ₸</span>
+            </div>
+            
+            <div class="expense-item">
+                <span class="expense-label">📋 Налог на транспорт</span>
+                <span class="expense-value">285 ₸</span>
+            </div>
+            
+            <div class="expense-item">
+                <span class="expense-label">🛡️ Страховка</span>
+                <span class="expense-value" id="insuranceCost">0 ₸</span>
+            </div>
+            
+            <div class="expense-item total">
+                <span class="expense-label">💰 ИТОГО</span>
+                <span class="expense-value" id="totalCost">0 ₸</span>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Константы расходов
+        const EXPENSES = {
+            oilPerMile: 5.68,      // тенге за милю
+            gasPerMile: 37.07,     // тенге за милю (ГБО)
+            petrolPerMile: 5.88,   // тенге за милю (бензин)
+            dailyTax: 285,         // тенге в день
+            dailyInsurance: calculateDailyInsurance()  // тенге в день
+        };
+
+        // Функция расчета ежедневной страховки
+        function calculateDailyInsurance() {
+            const today = new Date();
+            const currentYear = today.getFullYear();
+            const currentMonth = today.getMonth(); // 0-11
+            const currentDate = today.getDate();
+            
+            // Определяем даты страховки
+            let insuranceStart, insuranceEnd;
+            
+            if (currentMonth < 10) { // Если до ноября текущего года
+                insuranceStart = new Date(currentYear - 1, 10, 1); // 1 ноября прошлого года
+                insuranceEnd = new Date(currentYear, 10, 1); // 1 ноября текущего года
+            } else { // Если после 1 ноября
+                insuranceStart = new Date(currentYear, 10, 1); // 1 ноября текущего года
+                insuranceEnd = new Date(currentYear + 1, 10, 1); // 1 ноября следующего года
+            }
+            
+            // Количество дней в страховом периоде
+            const totalDays = Math.ceil((insuranceEnd - insuranceStart) / (1000 * 60 * 60 * 24));
+            
+            return 30000 / totalDays; // 30,000 тенге разделить на количество дней
+        }
+
+        function calculateExpenses() {
+            const milesInput = document.getElementById('miles');
+            const miles = parseFloat(milesInput.value) || 0;
+
+            if (miles < 0) {
+                alert('Пробег не может быть отрицательным!');
+                return;
+            }
+
+            // Расчет переменных расходов
+            const oilCost = miles * EXPENSES.oilPerMile;
+            const gasCost = miles * EXPENSES.gasPerMile;
+            const petrolCost = miles * EXPENSES.petrolPerMile;
+
+            // Фиксированные расходы
+            const taxCost = EXPENSES.dailyTax;
+            const insuranceCost = EXPENSES.dailyInsurance;
+
+            // Общая сумма
+            const totalCost = oilCost + gasCost + petrolCost + taxCost + insuranceCost;
+
+            // Обновление результатов
+            document.getElementById('oilCost').textContent = Math.round(oilCost) + ' ₸';
+            document.getElementById('gasCost').textContent = Math.round(gasCost) + ' ₸';
+            document.getElementById('petrolCost').textContent = Math.round(petrolCost) + ' ₸';
+            document.getElementById('insuranceCost').textContent = Math.round(insuranceCost) + ' ₸';
+            document.getElementById('totalCost').textContent = Math.round(totalCost) + ' ₸';
+
+            // Показать результаты
+            const resultsDiv = document.getElementById('results');
+            resultsDiv.classList.add('show');
+
+            // Прокрутка к результатам
+            resultsDiv.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // Расчет при нажатии Enter
+        document.getElementById('miles').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                calculateExpenses();
+            }
+        });
+
+        // Автоматический расчет при изменении значения
+        document.getElementById('miles').addEventListener('input', function() {
+            if (this.value && this.value > 0) {
+                calculateExpenses();
+            }
+        });
+    </script>
+</body>
+</html>
